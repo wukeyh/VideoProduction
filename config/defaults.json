@@ -1,0 +1,12 @@
+{
+  "width": 1280,
+  "height": 720,
+  "fps": 24,
+  "quality": "standard",
+  "workers": 2,
+  "voice": "Microsoft Huihui Desktop",
+  "speech_rate": 1,
+  "lead_seconds": 0.32,
+  "gap_seconds": 0.18,
+  "tail_seconds": 0.5
+}
