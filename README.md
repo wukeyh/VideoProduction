@@ -96,7 +96,7 @@ py -3.12 .\asset_tool.py scan --vision local
 | split | 两段素材分屏 |
 | pip | 画中画 |
 
-默认采用统一的深色视觉风格。所有布局支持 cut、fade 和 slide 转场，以及 fast、normal、slow 节奏。节奏会调整本地配音语速、场景停顿和动效时长。
+默认采用统一的深色视觉风格。所有布局支持 cut、fade、slide、crossfade、blur、wipe、push 转场，以及 fast、normal、slow 节奏。节奏会调整本地配音语速、场景停顿和动效时长。
 
 运行模板演示：
 
@@ -106,10 +106,24 @@ py -3.12 .\produce.py .\projects\template_demo\script.json
 
 详细字段及示例见 [分镜格式文档](docs/storyboard.md)。
 
+## 专业剪辑与音频
+
+支持可重新编辑的 JSON 多轨时间线、关键帧、素材叠加、变速、倒放、定格、调色、动态逐字字幕、音乐与音效、旁白自动压低音乐、响度标准化及节拍辅助对齐。默认 Windows 本地配音，也可配置 CosyVoice 语音服务。
+
+```powershell
+py -3.12 .\produce.py .\projects\demo\script.json
+py -3.12 .\produce.py --timeline .\outputs\demo\timeline.json --name demo_revised
+py -3.12 -m pip install -r requirements-export.txt
+py -3.12 .\produce.py .\projects\demo\script.json --export otio jianying
+```
+
+具体配置及工程格式见 [专业剪辑与音频](docs/editing.md)。
+
 ## 文件位置
 
 - config/defaults.json：画幅、帧率、语音、语速、片段间隔、渲染品质。
 - config/director.json：LLM 接口地址、模型名、超时、校验重试次数。
+- config/editing.json：语音、动态字幕、混音和音乐卡点。
 - config/materials.json：素材检测、识别、向量检索和网络素材配置。
 - templates/scenes/：HyperFrames HTML 场景和 GSAP 动画。
 - templates/styles/：统一视觉样式。
@@ -122,6 +136,7 @@ py -3.12 .\produce.py .\projects\template_demo\script.json
 - projects/<name>/build/narration.wav：完整旁白。
 - outputs/<name>/video.mp4：最终成片。
 - outputs/<name>/subtitles.srt：独立字幕。
+- outputs/<name>/timeline.json：可编辑的多轨道时间线。
 - outputs/<name>/report.json：FFprobe 质量检查报告。
 - outputs/<name>/materials.json：成片使用的素材及镜头范围。
 - outputs/<name>/credits.txt：素材来源链接和署名（存在来源信息时生成）。
@@ -137,7 +152,7 @@ $env:HYPERFRAMES_FFPROBE_PATH = "$PWD\cache\tools\ffprobe.exe"
 .\node_modules\.bin\hyperframes.cmd preview .\projects\demo\build\composition
 ```
 
-当前旁白使用 Windows 系统语音。完整旁白在最终 FFmpeg 封装阶段加入，成片可直接使用本地播放器预览。
+画面工程使用 HyperFrames 预览，混音由 FFmpeg 独立处理，成片可直接使用本地播放器预览。
 
 ### 自动测试
 

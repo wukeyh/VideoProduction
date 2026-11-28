@@ -3,6 +3,8 @@ import math
 import re
 from pathlib import Path
 
+from src.editing.options import TRANSITIONS, validate_scene_options
+
 IMAGE_TYPES = {".png", ".jpg", ".jpeg", ".webp"}
 VIDEO_TYPES = {".mp4", ".mov", ".webm", ".mkv"}
 MEDIA_TYPES = IMAGE_TYPES | VIDEO_TYPES
@@ -23,7 +25,6 @@ LAYOUTS = {
     "pip": 'Picture-in-picture local assets with "assets": exactly 2 catalog paths, main then inset.',
 }
 PACE = {"fast": 0.7, "normal": 1.0, "slow": 1.35}
-TRANSITIONS = {"cut", "fade", "slide"}
 MOTIONS = {"none", "zoom_in", "zoom_out", "pan_left", "pan_right"}
 
 
@@ -170,6 +171,7 @@ def validate_storyboard(storyboard: object) -> dict:
             start, end = source_range.get("start"), source_range.get("end")
             if not _number(start) or not _number(end) or start < 0 or end <= start:
                 raise ValueError(prefix + "source range requires 0 <= start < end.")
+        validate_scene_options(scene, len(refs))
         scene["id"] = f"scene-{index:02}"
         validated.append(scene)
     return {**storyboard, "scenes": validated}

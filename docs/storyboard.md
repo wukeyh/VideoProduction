@@ -27,7 +27,7 @@
 | asset_range | object | 空 | 单视频源区间 {start, end}（秒） |
 | asset_ranges | array | 空 | 分屏或画中画对应两素材的源时间区间，可包含 null |
 | pace | string | normal | fast / normal / slow |
-| transition | string | cut | cut / fade / slide |
+| transition | string | cut | cut / fade / slide / crossfade / blur / wipe / push |
 | motion | string | none | none / zoom_in / zoom_out / pan_left / pan_right |
 | unit_ids | integer[] | AI 生成 | 原始文本单元编号 |
 
@@ -84,3 +84,5 @@
 AI 接收原始文本单元、模板说明和本地素材目录，并输出 brief 与 scenes。模型需要以 unit_ids 连续引用每个原始单元，程序验证顺序、完整性、模板参数和素材路径后重建 narration。素材管理再解析 asset_query 并匹配具体本地素材及镜头范围。模型的 title、detail、图表数据及视觉描述可以在审核分镜阶段修改。
 
 先使用 --plan-only 获取分镜，再通过 --storyboard 路径复用审核后的 JSON。整个流程无需视频生成模型。
+
+高级剪辑参数、音频轨道和字幕样式见 [专业剪辑与音频](editing.md)。

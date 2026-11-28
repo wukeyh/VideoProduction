@@ -1,0 +1,50 @@
+{
+  "tts": {
+    "provider": "windows",
+    "profiles": {},
+    "cosyvoice": {
+      "base_url": "http://127.0.0.1:50000",
+      "mode": "sft",
+      "speaker": "中文女",
+      "sample_rate": 22050,
+      "timeout_seconds": 120
+    }
+  },
+  "alignment": {
+    "mode": "auto",
+    "whisper_model": "base"
+  },
+  "subtitles": {
+    "mode": "karaoke",
+    "position": "bottom",
+    "font_family": "",
+    "font_size": 0,
+    "color": "#ffffff",
+    "active_color": "#74e6d1",
+    "keyword_color": "#f3c67b",
+    "animation": "pop"
+  },
+  "audio": {
+    "music": {
+      "mode": "off",
+      "volume_db": -21,
+      "loop": true,
+      "fade_in": 0.6,
+      "fade_out": 1
+    },
+    "effects": [],
+    "auto_effects": false,
+    "ducking": {
+      "enabled": true,
+      "threshold": 0.025,
+      "ratio": 8,
+      "attack_ms": 25,
+      "release_ms": 250
+    },
+    "loudness_lufs": -16,
+    "beat_sync": {
+      "enabled": false,
+      "max_shift": 0.22
+    }
+  }
+}

@@ -14,7 +14,7 @@ BRIEF_FIELDS = ("theme", "tone", "audience", "visual_style")
 SCENE_FIELDS = {
     "title", "layout", "detail", "purpose", "visual_direction", "asset_keywords",
     "pace", "transition", "motion", "items", "asset", "assets", "asset_query", "asset_kind", "value",
-    "unit", "points", "quote", "attribution",
+    "unit", "points", "quote", "attribution", "transition_duration", "subtitle_keywords", "emotion",
 }
 
 SYSTEM_PROMPT = """You are the director and editor of a script-based video.
@@ -26,7 +26,7 @@ Use varied layouts where they improve the story, but never force a chart or medi
 Choose concise on-screen Chinese or source-language text, normally a short title and one short detail.
 Use 1-based unit_ids in sequential contiguous groups. Every source unit must be used exactly once.
 Do not rewrite the voiceover: the program will reconstruct narration from the referenced units.
-For each scene choose a pace (fast, normal, slow), transition (cut, fade, slide), visual direction,
+For each scene choose a pace (fast, normal, slow), transition (cut, fade, slide, crossfade, blur, wipe, push), visual direction,
 purpose, and relevant asset_keywords. For existing images, motion can be none, zoom_in, zoom_out,
 pan_left, or pan_right. Media references must match a listed path exactly.
 For a media scene without a suitable listed path, use asset_query as a concise description of the

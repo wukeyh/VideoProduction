@@ -4,10 +4,8 @@ const paceSpeed = { fast: 0.75, normal: 1, slow: 1.3 };
 
 for (const scene of root.querySelectorAll(".scene")) {
   const start = Number(scene.dataset.start);
-  const duration = Number(scene.dataset.duration);
+  const duration = Number(scene.dataset.nominalDuration || scene.dataset.duration);
   const speed = paceSpeed[scene.dataset.pace] ?? 1;
-  const inner = scene.querySelector(".scene-inner");
-  const media = Array.from(root.querySelectorAll("[data-scene]")).filter(clip => clip.dataset.scene === scene.id);
   const entrance = Math.min(0.55 * speed, duration * 0.28);
   const detailStart = start + Math.min(0.25 * speed, duration * 0.12);
   const revealStart = start + Math.min(0.42 * speed, duration * 0.21);
@@ -83,31 +81,85 @@ for (const scene of root.querySelectorAll(".scene")) {
     timeline.to(graphic, { rotation: "+=8", duration: Math.max(duration - entrance, 0.01), ease: "none" }, start + entrance);
   }
 
-  for (const clip of media) {
-    const image = clip.querySelector(".motion-image");
-    if (!image) continue;
-    const motions = {
-      zoom_in: [{ scale: 1 }, { scale: 1.12 }],
-      zoom_out: [{ scale: 1.12 }, { scale: 1 }],
-      pan_left: [{ scale: 1.14, xPercent: 4 }, { scale: 1.14, xPercent: -4 }],
-      pan_right: [{ scale: 1.14, xPercent: -4 }, { scale: 1.14, xPercent: 4 }],
-    };
-    const motion = motions[clip.dataset.motion];
-    if (motion) {
-      timeline.fromTo(image, motion[0], { ...motion[1], duration, ease: "none" }, start);
-    }
+}
+function transformValues(frame) {
+  const values = {};
+  for (const property of ["x", "y", "scale", "rotation"]) {
+    if (property in frame) values[property] = frame[property];
+  }
+  if ("opacity" in frame) values["--clip-opacity"] = frame.opacity;
+  return values;
+}
+
+for (const clip of root.querySelectorAll(".scene, .media:not(.scene), .custom-overlay")) {
+  const start = Number(clip.dataset.start);
+  const duration = Number(clip.dataset.duration);
+  const target = clip.querySelector(".scene-inner") || clip;
+  const base = JSON.parse(clip.dataset.transform || "{}");
+  timeline.set(target, transformValues(base), start);
+  let previous = 0;
+  for (const frame of JSON.parse(clip.dataset.keyframes || "[]")) {
+    const values = transformValues(frame);
+    if (frame.time === 0) timeline.set(target, values, start);
+    else timeline.to(target, { ...values, duration: frame.time - previous,
+      ease: frame.ease || "none" }, start + previous);
+    previous = frame.time;
   }
 
-  if (scene.dataset.transition !== "cut") {
-    const surfaces = [inner, ...media];
-    const transitionDuration = Math.min(0.3 * speed, duration * 0.18);
-    const slide = scene.dataset.transition === "slide";
-    timeline.fromTo(surfaces,
-      slide ? { xPercent: 4, opacity: 0 } : { opacity: 0 },
-      { xPercent: 0, opacity: 1, duration: transitionDuration, ease: "power2.out" }, start);
-    timeline.to(surfaces,
-      { ...(slide ? { xPercent: -4 } : {}), opacity: 0, duration: transitionDuration },
-      start + duration - transitionDuration);
+  const image = clip.querySelector(".motion-image");
+  const motions = {
+    zoom_in: [{ scale: 1 }, { scale: 1.12 }],
+    zoom_out: [{ scale: 1.12 }, { scale: 1 }],
+    pan_left: [{ scale: 1.14, xPercent: 4 }, { scale: 1.14, xPercent: -4 }],
+    pan_right: [{ scale: 1.14, xPercent: -4 }, { scale: 1.14, xPercent: 4 }],
+  };
+  const motion = motions[clip.dataset.motion];
+  if (image && motion) {
+    timeline.fromTo(image, motion[0], { ...motion[1], duration, ease: "none" }, start);
+  }
+
+  const incoming = JSON.parse(clip.dataset.transitionIn || "null");
+  const outgoing = JSON.parse(clip.dataset.transitionOut || "null");
+  const legacy = clip.dataset.legacyTransition;
+  const transitionDuration = Math.min(0.3, duration * 0.18);
+
+  for (const [transition, entering] of [[incoming, true], [outgoing, false]]) {
+    const effect = transition || (["fade", "slide"].includes(legacy)
+      ? { type: legacy, duration: transitionDuration } : null);
+    if (!effect) continue;
+    const neutral = { "--transition-opacity": 1, "--transition-blur": "0px",
+      "--transition-x": "0dvw", clipPath: "inset(0% 0% 0% 0%)" };
+    let changed = {};
+    switch (effect.type) {
+      case "crossfade":
+      case "fade": changed = { "--transition-opacity": 0 }; break;
+      case "blur": changed = { "--transition-opacity": 0, "--transition-blur": "16px" }; break;
+      case "wipe": changed = { clipPath: entering ? "inset(0% 100% 0% 0%)" : "inset(0% 0% 0% 100%)" }; break;
+      case "push": changed = { "--transition-x": entering ? "100dvw" : "-100dvw" }; break;
+      case "slide": changed = { "--transition-x": entering ? "4dvw" : "-4dvw", "--transition-opacity": 0 }; break;
+    }
+    // Use independent targets for position keyframes and transition offsets.
+    timeline.fromTo(clip, entering ? { ...neutral, ...changed } : neutral,
+      { ...(entering ? neutral : { ...neutral, ...changed }), duration: effect.duration,
+        immediateRender: false, ease: transition ? "none" : "power2.out" },
+      entering ? start : start + duration - effect.duration);
+  }
+}
+
+for (const caption of root.querySelectorAll(".caption")) {
+  const start = Number(caption.dataset.start);
+  const duration = Number(caption.dataset.duration);
+  const animation = caption.dataset.captionAnimation;
+  if (animation === "fade" || animation === "pop") {
+    timeline.fromTo(caption, { opacity: 0, scale: animation === "pop" ? 0.94 : 1 },
+      { opacity: 1, scale: 1, duration: Math.min(.15, duration / 3), ease: "power2.out" }, start);
+  }
+  for (const word of caption.querySelectorAll(".caption-word")) {
+    if (word.dataset.pronounced === "false") continue;
+    const wordStart = start + Number(word.dataset.wordStart);
+    const wordEnd = start + Number(word.dataset.wordEnd);
+    timeline.set(word, { "--word-color": "var(--active-color)" }, wordStart);
+    timeline.set(word, { "--word-color": "var(--caption-color)" }, wordEnd);
   }
 }
 timeline.to({}, { duration: Number(root.dataset.duration) }, 0);

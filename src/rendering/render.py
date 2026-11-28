@@ -16,9 +16,9 @@ def find_tools(root: Path) -> tuple[str, str]:
     return tuple(tools)
 
 
-def render_composition(root: Path, composition: Path, build: Path, timeline: dict, config: dict, ffmpeg: str, ffprobe: str) -> Path:
+def render_composition(root: Path, composition: Path, build: Path, timeline: dict, config: dict, ffmpeg: str, ffprobe: str, clean: bool = False) -> Path:
     cli = root / "node_modules" / "hyperframes" / "bin" / "hyperframes.mjs"
-    video = build / "picture.mp4"
+    video = build / ("picture-clean.mp4" if clean else "picture.mp4")
     environment = os.environ.copy()
     environment["PATH"] = str(Path(ffmpeg).parent) + os.pathsep + environment["PATH"]
     if not environment.get("HYPERFRAMES_BROWSER_PATH"):
@@ -45,4 +45,14 @@ def mux_narration(ffmpeg: str, picture: Path, narration: Path, output: Path) -> 
         "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy",
         "-af", "loudnorm=I=-16:TP=-1.5:LRA=11", "-c:a", "aac", "-b:a", "128k",
         "-shortest", "-movflags", "+faststart", str(output),
+    ], check=True)
+
+
+def mux_audio(ffmpeg: str, picture: Path, audio: Path, output: Path) -> None:
+    subprocess.run([
+        ffmpeg, "-hide_banner", "-loglevel", "error", "-y",
+        "-i", str(picture), "-i", str(audio),
+        "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy",
+        "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart",
+        "-shortest", str(output),
     ], check=True)
