@@ -1,0 +1,18 @@
+{
+  "title": "Agent 视频质量闭环",
+  "scenes": [
+    {
+      "layout": "statement",
+      "title": "让画面回到安全区域",
+      "detail": "自动发现并修正文字溢出",
+      "narration": "智能审核发现排版问题，然后自动修正。",
+      "transform": {"x": 850}
+    },
+    {
+      "layout": "steps",
+      "title": "从脚本到成片",
+      "items": ["策划", "剪辑", "质量审核"],
+      "narration": "每个候选版本经过检查，达标后才能交付。"
+    }
+  ]
+}

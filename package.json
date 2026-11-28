@@ -1,6 +1,7 @@
 {
   "dependencies": {
     "gsap": "3.15.1",
-    "hyperframes": "0.9.104"
+    "hyperframes": "0.9.104",
+    "puppeteer-core": "25.19.0"
   }
 }

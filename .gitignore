@@ -19,3 +19,4 @@ assets/sound_effects/*
 assets/fonts/*
 !assets/fonts/.gitkeep
 projects/*/assets/
+projects/*/agent/

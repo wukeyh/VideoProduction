@@ -16,9 +16,9 @@ def find_tools(root: Path) -> tuple[str, str]:
     return tuple(tools)
 
 
-def render_composition(root: Path, composition: Path, build: Path, timeline: dict, config: dict, ffmpeg: str, ffprobe: str, clean: bool = False) -> Path:
+def render_composition(root: Path, composition: Path, build: Path, timeline: dict, config: dict, ffmpeg: str, ffprobe: str, clean: bool = False, *, start: float | None = None, end: float | None = None, output: Path | None = None) -> Path:
     cli = root / "node_modules" / "hyperframes" / "bin" / "hyperframes.mjs"
-    video = build / ("picture-clean.mp4" if clean else "picture.mp4")
+    video = output or build / ("picture-clean.mp4" if clean else "picture.mp4")
     environment = os.environ.copy()
     environment["PATH"] = str(Path(ffmpeg).parent) + os.pathsep + environment["PATH"]
     if not environment.get("HYPERFRAMES_BROWSER_PATH"):
@@ -30,9 +30,14 @@ def render_composition(root: Path, composition: Path, build: Path, timeline: dic
     environment["HYPERFRAMES_NO_TELEMETRY"] = "1"
     environment["HYPERFRAMES_EXTRACT_CACHE_DIR"] = str(root / "cache" / "frames")
     subprocess.run(["node", str(cli), "lint", str(composition)], cwd=root, env=environment, check=True)
+    interval = []
+    if start is not None:
+        interval.extend(["--start", f"{start:.9f}"])
+    if end is not None:
+        interval.extend(["--end", f"{end:.9f}"])
     subprocess.run(
         ["node", str(cli), "render", str(composition), "--output", str(video),
-         "--fps", str(timeline["fps"]), "--quality", config["quality"], "--workers", str(config["workers"])],
+         "--fps", str(timeline["fps"]), "--quality", config["quality"], "--workers", str(config["workers"]), *interval],
         cwd=root, env=environment, check=True,
     )
     return video

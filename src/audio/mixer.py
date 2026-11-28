@@ -88,7 +88,10 @@ def render_audio_mix(timeline: dict, build: Path, ffmpeg: str) -> tuple[Path, di
     mix = folder / "mixed.wav"
     labels = "".join(f"[{index}:a]" for index in range(len(stems)))
     graph = labels + f"amix=inputs={len(stems)}:normalize=0:dropout_transition=0,"
-    target = f"loudnorm=I={settings.get('loudness_lufs', -16)}:TP=-1.5:LRA=11"
+    peak = settings.get("true_peak_dbtp", -1.5)
+    if type(peak) not in (int, float) or not -9 <= peak <= 0:
+        raise ValueError("Audio true_peak_dbtp must be between -9 and 0.")
+    target = f"loudnorm=I={settings.get('loudness_lufs', -16)}:TP={peak}:LRA=11"
     # Measure the actual full mix, then pass measurements to the normalizer.
     analysis = subprocess.run([
         ffmpeg, "-hide_banner", "-nostats", *inputs, "-filter_complex",

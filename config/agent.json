@@ -1,0 +1,30 @@
+{
+  "max_revisions": 3,
+  "stage_attempts": 2,
+  "quality": {
+    "loudness_tolerance_lu": 2.5,
+    "max_true_peak_dbtp": -0.3,
+    "min_speech_rms_dbfs": -45,
+    "min_voice_over_background_db": 6,
+    "caption_max_units_per_second": 14,
+    "black_min_seconds": 0.3,
+    "freeze_min_seconds": 2,
+    "warnings_are_errors": false,
+    "min_asset_short_side": 320,
+    "min_scene_seconds": 1,
+    "max_scene_seconds": 20
+  },
+  "review": {
+    "mode": "auto",
+    "base_url": "",
+    "model": "",
+    "timeout_seconds": 90,
+    "json_mode": true,
+    "vision": false
+  },
+  "speech_review": {
+    "enabled": false,
+    "model": "base",
+    "min_character_agreement": 0.85
+  }
+}

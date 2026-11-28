@@ -119,14 +119,28 @@ py -3.12 .\produce.py .\projects\demo\script.json --export otio jianying
 
 具体配置及工程格式见 [专业剪辑与音频](docs/editing.md)。
 
+## Agent 视频生产引擎
+
+Agent 工作流支持源脚本、选题和素材目录输入，编导、语音、剪辑、渲染与质量审核自动衔接。按问题报告自动调整对应片段，支持局部重渲染、阶段重试、任务恢复和版本保留。通过质量门槛后才发布成片。
+
+```powershell
+py -3.12 .\agent.py .\projects\agent_demo\script.json --name agent_demo_run --materials off --review rules
+py -3.12 .\agent.py --name agent_demo_run --status
+py -3.12 .\agent.py --name agent_demo_run --resume
+```
+
+详细指标、模型配置和自动修改规则见 [Agent 视频生产引擎](docs/agents.md)。
+
 ## 文件位置
 
 - config/defaults.json：画幅、帧率、语音、语速、片段间隔、渲染品质。
 - config/director.json：LLM 接口地址、模型名、超时、校验重试次数。
+- config/agent.json：Agent 编排、质量门槛和审核配置。
 - config/editing.json：语音、动态字幕、混音和音乐卡点。
 - config/materials.json：素材检测、识别、向量检索和网络素材配置。
 - templates/scenes/：HyperFrames HTML 场景和 GSAP 动画。
 - templates/styles/：统一视觉样式。
+- projects/agent_demo/script.json：自动质量修复演示。
 - projects/demo/script.json：基础流程示例。
 - projects/director_demo/script.txt：AI 编导输入示例。
 - projects/template_demo/script.json：动态图形模板演示。
