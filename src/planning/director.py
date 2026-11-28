@@ -3,16 +3,17 @@ import re
 import warnings
 from pathlib import Path
 
+from src.materials.catalog import discover_assets
 from src.planning.llm import DirectorError, LLMSettings, complete, parse_json_plan
 from src.planning.storyboard import (
-    IMAGE_TYPES, LAYOUTS, MEDIA_TYPES, MOTIONS, PACE, TRANSITIONS,
+    LAYOUTS, MOTIONS, PACE, TRANSITIONS,
     load_storyboard, read_text_script, rule_storyboard, scene_asset_references, validate_storyboard,
 )
 
 BRIEF_FIELDS = ("theme", "tone", "audience", "visual_style")
 SCENE_FIELDS = {
     "title", "layout", "detail", "purpose", "visual_direction", "asset_keywords",
-    "pace", "transition", "motion", "items", "asset", "assets", "value",
+    "pace", "transition", "motion", "items", "asset", "assets", "asset_query", "asset_kind", "value",
     "unit", "points", "quote", "attribution",
 }
 
@@ -28,6 +29,8 @@ Do not rewrite the voiceover: the program will reconstruct narration from the re
 For each scene choose a pace (fast, normal, slow), transition (cut, fade, slide), visual direction,
 purpose, and relevant asset_keywords. For existing images, motion can be none, zoom_in, zoom_out,
 pan_left, or pan_right. Media references must match a listed path exactly.
+For a media scene without a suitable listed path, use asset_query as a concise description of the
+desired material and asset_kind (image, video, any). Local search will resolve it.
 The required structure is:
 {
   "brief": {"theme": "...", "tone": "...", "audience": "...", "visual_style": "..."},
@@ -57,24 +60,8 @@ def script_units(paragraphs: list[str]) -> list[dict]:
 
 
 def asset_catalog(script_dir: Path, root: Path) -> list[dict]:
-    references = {}
-    # Script-local paths take precedence in the existing asset resolver.
-    files = list(script_dir.glob("*"))
-    if (script_dir / "assets").is_dir():
-        files.extend((script_dir / "assets").rglob("*"))
-    for path in sorted(files):
-        if path.is_file() and path.suffix.lower() in MEDIA_TYPES:
-            references[path.relative_to(script_dir).as_posix()] = path
-    shared = root / "assets"
-    if shared.is_dir():
-        for path in sorted(shared.rglob("*")):
-            if path.is_file() and path.suffix.lower() in MEDIA_TYPES:
-                references.setdefault(path.relative_to(shared).as_posix(), path)
-    return [
-        {"path": reference, "kind": "image" if path.suffix.lower() in IMAGE_TYPES else "video"}
-        for reference, path in list(references.items())[:200]
-    ]
-
+    return [{"path": candidate.reference, "kind": candidate.kind}
+            for candidate in discover_assets(root, script_dir)[:200]]
 
 def compile_plan(plan: dict, title: str, units: list[dict], catalog: list[dict], model: str) -> dict:
     brief = plan.get("brief")
@@ -152,7 +139,8 @@ def generate_storyboard(title: str, paragraphs: list[str], catalog: list[dict], 
     raise DirectorError(f"Director output failed validation: {last_error}") from last_error
 
 
-def plan_storyboard(script: Path, root: Path, planner: str = "auto", settings: LLMSettings | None = None) -> dict:
+def plan_storyboard(script: Path, root: Path, planner: str = "auto", settings: LLMSettings | None = None,
+                    catalog: list[dict] | None = None) -> dict:
     if script.suffix.lower() == ".json":
         return load_storyboard(script)
     if script.suffix.lower() != ".txt":
@@ -168,7 +156,7 @@ def plan_storyboard(script: Path, root: Path, planner: str = "auto", settings: L
             raise DirectorError("Set VIDEO_LLM_BASE_URL and VIDEO_LLM_MODEL to use the LLM director.")
         return validate_storyboard(rule_storyboard(title, paragraphs))
     try:
-        return generate_storyboard(title, paragraphs, asset_catalog(script.parent, root), settings)
+        return generate_storyboard(title, paragraphs, catalog if catalog is not None else asset_catalog(script.parent, root), settings)
     except DirectorError as error:
         if planner == "llm":
             raise

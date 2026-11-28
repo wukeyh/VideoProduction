@@ -46,7 +46,7 @@ py -3.12 .\produce.py .\projects\director_demo\script.txt --planner llm --plan-o
 
 编导输出包含主题、情绪、受众、视觉方向、镜头布局、素材关键词、转场和节奏。原始旁白由连续的源文本编号还原，模型输出会经过结构校验，校验失败时请求模型重新生成。
 
-编导可以从项目素材文件名目录中选择已有图片或视频，目录信息随使用 LLM 的请求发送给对应模型服务。
+编导可从已索引的素材标题、描述、标签及镜头信息中选择图片或视频，也可以提出 asset_query 交给素材管理系统匹配。使用 LLM 时相关目录信息随请求发送给对应模型服务。
 
 ### 审核分镜后再渲染
 
@@ -58,6 +58,24 @@ py -3.12 .\produce.py .\projects\director_demo\script.txt --storyboard .\project
 
 保留原始脚本作为第一个参数，可以继续解析脚本目录中的本地素材。
 
+## 智能素材管理
+
+本地素材库支持增量扫描、图片物体识别、视频镜头检测、缩略图、关键词检索、可选向量语义检索与使用记录。默认启用本地素材匹配，网络素材服务按需配置。
+
+```powershell
+py -3.12 .\asset_tool.py scan
+py -3.12 .\asset_tool.py search "城市夜景" --kind video
+py -3.12 .\asset_tool.py history --project demo
+```
+
+首次启用本地视觉识别可安装可选依赖并扫描：
+
+```powershell
+py -3.12 -m pip install -r requirements-vision.txt
+py -3.12 .\asset_tool.py scan --vision local
+```
+
+可选识别、向量模型、Pexels 配置和素材查询完整用法见 [素材管理文档](docs/materials.md)。
 ## 画面模板
 
 内置 13 种可参数化模板：
@@ -92,6 +110,7 @@ py -3.12 .\produce.py .\projects\template_demo\script.json
 
 - config/defaults.json：画幅、帧率、语音、语速、片段间隔、渲染品质。
 - config/director.json：LLM 接口地址、模型名、超时、校验重试次数。
+- config/materials.json：素材检测、识别、向量检索和网络素材配置。
 - templates/scenes/：HyperFrames HTML 场景和 GSAP 动画。
 - templates/styles/：统一视觉样式。
 - projects/demo/script.json：基础流程示例。
@@ -104,6 +123,8 @@ py -3.12 .\produce.py .\projects\template_demo\script.json
 - outputs/<name>/video.mp4：最终成片。
 - outputs/<name>/subtitles.srt：独立字幕。
 - outputs/<name>/report.json：FFprobe 质量检查报告。
+- outputs/<name>/materials.json：成片使用的素材及镜头范围。
+- outputs/<name>/credits.txt：素材来源链接和署名（存在来源信息时生成）。
 
 ### 画面预览
 
@@ -124,7 +145,7 @@ $env:HYPERFRAMES_FFPROBE_PATH = "$PWD\cache\tools\ffprobe.exe"
 py -3.12 -m unittest discover -s tests -v
 ```
 
-测试覆盖编导接口、响应校验与重试、规则回退、原始旁白保留、本地素材目录、模板校验、字幕切分和剪辑节奏。
+测试覆盖编导接口、响应校验与重试、规则回退、原始旁白保留、素材增量索引与检索、镜头裁剪、使用记录、可选服务适配、模板校验、字幕切分和剪辑节奏。
 
 ## 开源许可证
 

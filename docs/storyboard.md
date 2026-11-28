@@ -22,6 +22,10 @@
 | purpose | string | 空 | 场景目的 |
 | visual_direction | string | 空 | 视觉设计说明 |
 | asset_keywords | string[] | 空 | 素材搜索关键词 |
+| asset_query | string | 空 | 显式素材搜索请求 |
+| asset_kind | string | any | any / image / video |
+| asset_range | object | 空 | 单视频源区间 {start, end}（秒） |
+| asset_ranges | array | 空 | 分屏或画中画对应两素材的源时间区间，可包含 null |
 | pace | string | normal | fast / normal / slow |
 | transition | string | cut | cut / fade / slide |
 | motion | string | none | none / zoom_in / zoom_out / pan_left / pan_right |
@@ -35,7 +39,7 @@
 |---|---|
 | title、statement | 无 |
 | steps | items：2–4 个短字符串 |
-| media | asset：图片或视频路径 |
+| media | asset：图片或视频路径，或 asset_query：自动搜索素材 |
 | number | value：有限数值，unit：可选单位 |
 | bar_chart、line_chart | points：2–6 个 {label, value}，unit：可选单位 |
 | timeline | items：2–4 个 {label, text} |
@@ -44,7 +48,7 @@
 | product | items：2–4 个短字符串，asset：可选素材 |
 | split、pip | assets：两个素材路径，pip 顺序为主画面、嵌入画面 |
 
-图片支持 PNG、JPEG、WebP；视频支持 MP4、MOV、WebM、MKV。手写 JSON 的素材路径可以相对原始脚本目录或者项目根目录下的 assets，也可以使用绝对路径。编导仅使用目录中列出的素材路径。短视频素材会从头截取或循环以填充场景，原始素材声音静音，图片运镜由 GSAP 实现。
+图片支持 PNG、JPEG、WebP；视频支持 MP4、MOV、WebM、MKV。手写 JSON 的素材路径可以相对原始脚本目录或者项目根目录下的 assets，也可以使用绝对路径。编导仅使用目录中列出的明确素材路径，也可通过 asset_query 提交搜索请求。视频素材可指定 asset_range；时长不足时仅循环选中的源区间。未指定范围时沿用从头截取或循环完整文件的行为。原始素材声音静音，图片运镜由 GSAP 实现。
 
 示例：
 
@@ -77,6 +81,6 @@
 
 ## AI 导演的输入和输出
 
-AI 接收原始文本单元、模板说明和本地素材目录，并输出 brief 与 scenes。模型需要以 unit_ids 连续引用每个原始单元，程序验证顺序、完整性、模板参数和素材路径后重建 narration。模型的 title、detail、图表数据及视觉描述可以在审核分镜阶段修改。
+AI 接收原始文本单元、模板说明和本地素材目录，并输出 brief 与 scenes。模型需要以 unit_ids 连续引用每个原始单元，程序验证顺序、完整性、模板参数和素材路径后重建 narration。素材管理再解析 asset_query 并匹配具体本地素材及镜头范围。模型的 title、detail、图表数据及视觉描述可以在审核分镜阶段修改。
 
 先使用 --plan-only 获取分镜，再通过 --storyboard 路径复用审核后的 JSON。整个流程无需视频生成模型。

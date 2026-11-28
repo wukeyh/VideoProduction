@@ -1,0 +1,24 @@
+{
+  "vision_backend": "auto",
+  "scene_threshold": 0.3,
+  "min_shot_seconds": 0.75,
+  "max_thumbnails": 12,
+  "min_match_score": 0.25,
+  "max_catalog": 200,
+  "vision_api": {
+    "base_url": "",
+    "model": "",
+    "timeout_seconds": 90,
+    "json_mode": true
+  },
+  "embedding": {
+    "base_url": "",
+    "model": "",
+    "timeout_seconds": 90
+  },
+  "stock": {
+    "provider": "off",
+    "max_downloads": 3,
+    "max_file_megabytes": 150
+  }
+}

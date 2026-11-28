@@ -7,3 +7,15 @@ __pycache__/
 .env
 .env.*
 !.env.example
+# Local media libraries and project media data
+assets/images/*
+!assets/images/.gitkeep
+assets/videos/*
+!assets/videos/.gitkeep
+assets/music/*
+!assets/music/.gitkeep
+assets/sound_effects/*
+!assets/sound_effects/.gitkeep
+assets/fonts/*
+!assets/fonts/.gitkeep
+projects/*/assets/

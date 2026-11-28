@@ -4,7 +4,7 @@ from pathlib import Path
 from string import Template
 
 from src.materials.local import prepare_asset
-from src.planning.storyboard import scene_asset_references
+from src.planning.storyboard import scene_asset_references, scene_asset_ranges
 from src.rendering.scene_templates import render_visual
 
 
@@ -16,10 +16,11 @@ def _media_class(layout: str, index: int) -> str:
 
 def render_media(scene: dict, script_dir: Path, root: Path, composition: Path, ffmpeg: str) -> list[str]:
     markup = []
-    for index, reference in enumerate(scene_asset_references(scene), 1):
+    pairs = zip(scene_asset_references(scene), scene_asset_ranges(scene), strict=True)
+    for index, (reference, source_range) in enumerate(pairs, 1):
         clip_id = f'{scene["id"]}-asset-{index}'
         source, is_video = prepare_asset(
-            reference, clip_id, scene["duration"], script_dir, root, composition, ffmpeg,
+            reference, clip_id, scene["duration"], script_dir, root, composition, ffmpeg, source_range,
         )
         timing = f'data-start="{scene["start"]:.6f}" data-duration="{scene["duration"]:.6f}"'
         media_class = _media_class(scene["layout"], index)

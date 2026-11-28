@@ -11,7 +11,7 @@ LAYOUTS = {
     "title": "Opening title or section heading.",
     "statement": "A single key idea, explanation or conclusion.",
     "steps": 'Process with "items": an array of 2–4 short strings.',
-    "media": 'One local image or video with "asset": a catalog path.',
+    "media": 'One image or video with "asset": a catalog path, or "asset_query": search phrase and optional "asset_kind".',
     "number": 'Key numerical fact with "value": number, optional "unit": string.',
     "bar_chart": 'Numeric comparison with "points": 2–6 objects {label, value}, optional "unit".',
     "line_chart": 'Ordered numeric trend with "points": 2–6 objects {label, value}, optional "unit".',
@@ -75,6 +75,14 @@ def scene_asset_references(scene: dict) -> list[str]:
     return []
 
 
+def scene_asset_ranges(scene: dict) -> list[dict | None]:
+    references = scene_asset_references(scene)
+    if not references:
+        return []
+    if scene["layout"] in {"split", "pip"}:
+        return list(scene.get("asset_ranges", [None] * len(references)))
+    return [scene.get("asset_range")]
+
 def validate_storyboard(storyboard: object) -> dict:
     if not isinstance(storyboard, dict) or not _text(storyboard.get("title")):
         raise ValueError("The script requires a nonempty title.")
@@ -131,8 +139,12 @@ def validate_storyboard(storyboard: object) -> dict:
         elif layout == "quote" and not _text(scene.get("quote")):
             raise ValueError(prefix + "quote requires quotation text.")
 
-        if layout == "media" and not _text(scene.get("asset")):
-            raise ValueError(prefix + "media requires a local asset.")
+        if "asset_query" in scene and not _text(scene["asset_query"]):
+            raise ValueError(prefix + "asset_query must be nonempty text.")
+        if "asset_kind" in scene and scene["asset_kind"] not in ("any", "image", "video"):
+            raise ValueError(prefix + "asset_kind must be any, image or video.")
+        if layout == "media" and not (_text(scene.get("asset")) or _text(scene.get("asset_query"))):
+            raise ValueError(prefix + "media requires a local asset or asset_query.")
         if layout == "product" and "asset" in scene and not _text(scene["asset"]):
             raise ValueError(prefix + "product asset must be a nonempty path when present.")
         if layout in {"split", "pip"} and (
@@ -142,6 +154,22 @@ def validate_storyboard(storyboard: object) -> dict:
         if not all(_text(ref) and Path(ref).suffix.lower() in MEDIA_TYPES for ref in scene_asset_references(scene)):
             raise ValueError(prefix + "unsupported local media asset.")
 
+        refs = scene_asset_references(scene)
+        if "asset_range" in scene and (len(refs) != 1 or layout in {"split", "pip"}):
+            raise ValueError(prefix + "asset_range requires one concrete video asset.")
+        if "asset_ranges" in scene and (
+            layout not in {"split", "pip"} or not isinstance(scene["asset_ranges"], list)
+            or len(scene["asset_ranges"]) != len(refs)
+        ):
+            raise ValueError(prefix + "asset_ranges must match the two media assets.")
+        for reference, source_range in zip(refs, scene_asset_ranges(scene), strict=True):
+            if source_range is None:
+                continue
+            if Path(reference).suffix.lower() not in VIDEO_TYPES or not isinstance(source_range, dict):
+                raise ValueError(prefix + "source ranges apply only to video assets.")
+            start, end = source_range.get("start"), source_range.get("end")
+            if not _number(start) or not _number(end) or start < 0 or end <= start:
+                raise ValueError(prefix + "source range requires 0 <= start < end.")
         scene["id"] = f"scene-{index:02}"
         validated.append(scene)
     return {**storyboard, "scenes": validated}
