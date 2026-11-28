@@ -5,6 +5,8 @@ from pathlib import Path
 
 from src.audio.narration import synthesize
 from src.editing.timeline import build_timeline
+from src.planning.director import plan_storyboard
+from src.planning.llm import DirectorError
 from src.planning.storyboard import load_storyboard
 from src.quality_check.probe import check_video
 from src.rendering.composition import make_composition
@@ -19,6 +21,8 @@ def main() -> None:
     parser.add_argument("script", type=Path, help="UTF-8 script file (.json or .txt)")
     parser.add_argument("--name", help="Output project name (defaults to the script's folder or stem)")
     parser.add_argument("--plan-only", action="store_true", help="Build the storyboard without rendering")
+    parser.add_argument("--planner", choices=("auto", "rule", "llm"), default="auto", help="Select the script planner")
+    parser.add_argument("--storyboard", type=Path, help="Render a reviewed JSON storyboard for the original script")
     args = parser.parse_args()
     script = args.script.resolve(strict=True)
     name = args.name or (script.parent.name if script.stem == "script" else script.stem)
@@ -28,9 +32,20 @@ def main() -> None:
     build.mkdir(parents=True, exist_ok=True)
     config = json.loads((ROOT / "config" / "defaults.json").read_text(encoding="utf-8"))
     print("[1/6] Script -> storyboard", flush=True)
-    storyboard = load_storyboard(script)
+    try:
+        if args.storyboard:
+            if args.storyboard.suffix.lower() != ".json":
+                parser.error("--storyboard requires a JSON file.")
+            storyboard = load_storyboard(args.storyboard.resolve(strict=True))
+        else:
+            storyboard = plan_storyboard(script, ROOT, args.planner)
+    except (DirectorError, ValueError) as error:
+        parser.error(str(error))
+    planner = storyboard.get("planner", {})
+    print(f"      Planner: {planner.get('engine', 'manual') if isinstance(planner, dict) else 'manual'}", flush=True)
     (build / "storyboard.json").write_text(json.dumps(storyboard, ensure_ascii=False, indent=2), encoding="utf-8")
     if args.plan_only:
+        print(f"Storyboard: {build / 'storyboard.json'}", flush=True)
         return
 
     ffmpeg, ffprobe = find_tools(ROOT)

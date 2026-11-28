@@ -1,0 +1,7 @@
+{
+  "base_url": "",
+  "model": "",
+  "timeout_seconds": 120,
+  "max_attempts": 2,
+  "json_mode": true
+}

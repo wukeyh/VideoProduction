@@ -45,3 +45,111 @@ h1 { position: relative; margin: 0; max-width: 90%; font-size: 6.3dvw; font-weig
   .scene.media h1 { font-size: 8dvw; }
   .caption { font-size: 4.7dvw; }
 }
+/* Parameterized editorial templates */
+.detail:empty { display: none; }
+.scene-inner h1, .detail, .step b { overflow-wrap: anywhere; }
+.number h1, .bar_chart h1, .line_chart h1, .timeline h1, .quote h1,
+.comparison h1, .product h1, .split h1, .pip h1 { font-size: 4.6dvw; }
+.number .detail, .bar_chart .detail, .line_chart .detail, .timeline .detail,
+.quote .detail, .comparison .detail, .product .detail, .split .detail, .pip .detail {
+  margin-top: 1.1dvw;
+  font-size: 2.1dvw;
+}
+.metric { display: flex; align-items: baseline; flex-wrap: wrap; gap: 1.5dvw; margin-top: 2.3dvw; }
+.metric-rule { flex-basis: 100%; width: 100%; height: 1px; background: linear-gradient(90deg,#74e6d1,transparent 80%); }
+.metric-value { color: #74e6d1; font-variant-numeric: tabular-nums; font-size: clamp(42px, 10.5dvw, 280px); letter-spacing: -.06em; line-height: 1; overflow-wrap: anywhere; }
+.metric-unit { font-size: 3.1dvw; color: #b0cfd1; }
+.chart { position: relative; margin-top: 2.05dvw; max-width: 100%; }
+.chart-unit { min-height: 1.75dvw; text-align: right; color: #a4c8ce; font-size: 1.35dvw; }
+.bar-columns { display: flex; align-items: stretch; gap: 1.35dvw; }
+.bar-column { flex: 1 1 0; min-width: 0; display: flex; align-items: stretch; flex-direction: column; text-align: center; }
+.bar-column strong { height: 2.25dvw; font-size: 1.9dvw; line-height: 1.1; color: #effbfa; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.bar-track { position: relative; height: 13.8dvw; width: 100%; background-image: repeating-linear-gradient(to top, #d9fff00a 0 1px, transparent 1px 25%); }
+.bar-axis { position: absolute; left: -4%; right: -4%; height: 1px; background: #96b7b9a0; z-index: 1; }
+.bar-fill { position: absolute; left: 16%; width: 68%; border-radius: .35dvw .35dvw 0 0; background: linear-gradient(180deg,#7ce9d3,#3c9f9e); transform-origin: bottom; }
+.bar-fill.negative { background: linear-gradient(180deg,#d99e55,#f4c779); transform-origin: top; border-radius: 0 0 .35dvw .35dvw; }
+.bar-fill.zero { min-height: 1px; transform-origin: bottom; }
+.chart-label { display: block; color: #b7d1d4; font-size: 1.55dvw; margin-top: .65dvw; overflow-wrap: anywhere; }
+.line-plot { display: block; width: 100%; max-height: 21dvw; overflow: visible; }
+.line-guides { stroke: #83b2b73d; stroke-width: 1; stroke-dasharray: 4 5; }
+.line-series { fill: none; stroke: #74e6d1; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; }
+.line-mark text { text-anchor: middle; font-family: "Video Sans",sans-serif; }
+.line-mark circle { fill: #74e6d1; stroke: #0b2430; stroke-width: 2; }
+.line-value { fill: #f0fbfa; font-weight: 700; font-size: 17px; }
+.line-label { fill: #b0cfd1; font-size: 15px; }
+.events { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; position: relative; gap: 1.1dvw; margin-top: 4dvw; }
+.event-track { position: absolute; top: .6dvw; left: 0; right: 0; height: 1px; background: #74e6d17a; transform-origin: left; }
+.event { position: relative; min-width: 0; padding-right: 1dvw; }
+.event i { display: block; width: 1.25dvw; height: 1.25dvw; border-radius: 50%; background: #74e6d1; box-shadow: 0 0 0 .32dvw #74e6d12c; margin-bottom: 1.4dvw; }
+.event strong { display: block; color: #74e6d1; font-size: 2.7dvw; font-weight: 700; overflow-wrap: anywhere; }
+.event p { color: #e5f2f2; font-size: 1.95dvw; margin: .65dvw 0 0; line-height: 1.4; overflow-wrap: anywhere; }
+.quotation { position: relative; margin: 2.1dvw 0 0; padding: 1.4dvw 3.1dvw 1.4dvw 4.1dvw; border-left: 3px solid #f3c67b; background: linear-gradient(105deg,#183d47,#13364255); }
+.quote-mark { position: absolute; top: -.3dvw; left: 1dvw; color: #f3c67b; font-family: Georgia,serif; font-size: 5.2dvw; line-height: 1; }
+.quotation blockquote { margin: 0; color: #f5f4e8; font-size: 3.45dvw; font-weight: 650; line-height: 1.45; overflow-wrap: anywhere; }
+.quotation figcaption { margin-top: .8dvw; color: #e8ba70; font-size: 1.75dvw; }
+.compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.6dvw; margin-top: 2.1dvw; }
+.compare-card { min-width: 0; border-top: .22dvw solid #74e6d1; background: #163d4799; border-radius: .6dvw; padding: 2dvw 2.25dvw; }
+.compare-card:nth-child(2) { border-color: #f3c67b; }
+.compare-card h2 { margin: 0 0 1dvw; font-size: 2.8dvw; line-height: 1.2; color: #74e6d1; overflow-wrap: anywhere; }
+.compare-card:nth-child(2) h2 { color: #f3c67b; }
+.compare-card p { margin: 0; color: #e0f0f0; font-size: 2.28dvw; line-height: 1.42; overflow-wrap: anywhere; }
+.features { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 1.2dvw 1.6dvw; margin: 2.3dvw 0 0; padding: 0; }
+.feature { display: flex; gap: 1.1dvw; align-items: center; color: #edfbfa; background: #163d47b0; border: 1px solid #72d7d149; border-radius: .6dvw; padding: 1.25dvw; font-size: 2.05dvw; line-height: 1.4; overflow-wrap: anywhere; }
+.feature i { flex: 0 0 .7dvw; height: .7dvw; background: #74e6d1; transform: rotate(45deg); }
+.product.with-media .scene-inner { right: 54%; }
+.product.with-media .scene-inner h1, .product.with-media .scene-inner .detail { max-width: 100%; }
+.product.with-media .features { grid-template-columns: 1fr; gap: .6dvw; margin-top: 1.5dvw; }
+.product.with-media .feature { padding: .75dvw; font-size: 1.8dvw; }
+.media { overflow: hidden; }
+.scene.media { z-index: 2; }
+.motion-image { display: block; width: 100%; height: 100%; object-fit: cover; }
+.media-split-1, .media-split-2, .media-pip-1, .media-pip-2 { top: 31%; height: 45%; border: 1px solid #8cddd73d; }
+.media-split-1 { left: 9%; right: auto; width: 40%; }
+.media-split-2 { right: 9%; width: 40%; }
+.media-pip-1 { left: 9%; right: auto; width: 82%; }
+.media-pip-2 { z-index: 3; top: 55%; right: 10%; width: 24%; height: 23%; border: 2px solid #74e6d1; box-shadow: 0 .4dvw 1.6dvw #06151ac0; }
+.scene.split .scene-inner, .scene.pip .scene-inner { inset: 8% 9% auto; justify-content: flex-start; }
+.scene.split .detail, .scene.pip .detail { margin-top: .6dvw; font-size: 1.9dvw; }
+@media (max-aspect-ratio: 1/1) {
+  .number h1, .bar_chart h1, .line_chart h1, .timeline h1, .quote h1, .comparison h1,
+  .product h1, .split h1, .pip h1 { font-size: 8.8dvw; }
+  .number .detail, .bar_chart .detail, .line_chart .detail, .timeline .detail, .quote .detail,
+  .comparison .detail, .product .detail { font-size: 4.2dvw; margin-top: 2.5dvw; }
+  .metric { margin-top: 6dvw; gap: 2dvw; }
+  .metric-value { font-size: 17dvw; }
+  .metric-unit { font-size: 5.5dvw; }
+  .chart { margin-top: 7dvw; }
+  .chart-unit { min-height: 5dvw; font-size: 3.4dvw; }
+  .bar-column strong { height: 5.5dvw; font-size: 3.9dvw; }
+  .bar-track { height: 42dvw; }
+  .chart-label { margin-top: 1.8dvw; font-size: 3.35dvw; }
+  .line-plot { max-height: 60dvw; }
+  .events { display: flex; flex-direction: column; gap: 3.4dvw; margin-top: 6dvw; }
+  .event-track { left: 1.2dvw; top: 1.3dvw; bottom: 4dvw; width: 1px; height: auto; transform-origin: top; }
+  .event { padding-left: 6dvw; }
+  .event i { position: absolute; left: 0; top: 1.15dvw; width: 2.5dvw; height: 2.5dvw; }
+  .event strong { font-size: 5.5dvw; }
+  .event p { font-size: 4.2dvw; }
+  .quotation { margin-top: 6dvw; padding: 4dvw 4dvw 4dvw 7dvw; }
+  .quote-mark { font-size: 11dvw; left: 1.1dvw; }
+  .quotation blockquote { font-size: 6dvw; line-height: 1.45; }
+  .quotation figcaption { font-size: 3.9dvw; margin-top: 2.5dvw; }
+  .compare-grid { grid-template-columns: 1fr; gap: 3.4dvw; margin-top: 6dvw; }
+  .compare-card { padding: 3.8dvw; }
+  .compare-card h2 { font-size: 5.4dvw; margin-bottom: 2dvw; }
+  .compare-card p { font-size: 4.4dvw; }
+  .features { grid-template-columns: 1fr; margin-top: 6dvw; gap: 2.4dvw; }
+  .feature { padding: 2.8dvw; font-size: 4.2dvw; gap: 2.5dvw; }
+  .feature i { flex-basis: 1.5dvw; height: 1.5dvw; }
+  .product.with-media .scene-inner { inset: 50% 8% 19%; }
+  .product.with-media .features { margin-top: 2dvw; gap: 1.4dvw; }
+  .product.with-media .feature { font-size: 3.4dvw; padding: 1.5dvw; }
+  .media-product { top: 8%; height: 39%; }
+  .scene.split .scene-inner, .scene.pip .scene-inner { inset: 8% 8% auto; }
+  .scene.split .detail, .scene.pip .detail { font-size: 3.6dvw; }
+  .media-split-1, .media-split-2 { width: 84%; left: 8%; right: auto; height: 24%; }
+  .media-split-1 { top: 26%; }
+  .media-split-2 { top: 52%; }
+  .media-pip-1 { top: 28%; left: 8%; width: 84%; height: 46%; }
+  .media-pip-2 { top: 56%; right: 9%; height: 20%; width: 40%; }
+}

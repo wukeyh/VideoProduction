@@ -4,6 +4,7 @@ import wave
 from pathlib import Path
 
 from src.audio.narration import SAMPLE_RATE, SAMPLE_WIDTH, read_pcm, silence
+from src.planning.storyboard import PACE
 
 
 def build_timeline(storyboard: dict, segments: list[list[dict]], build: Path, config: dict) -> dict:
@@ -19,8 +20,9 @@ def build_timeline(storyboard: dict, segments: list[list[dict]], build: Path, co
             return len(samples) // SAMPLE_WIDTH
 
         for scene, scene_segments in zip(storyboard["scenes"], segments, strict=True):
+            pace = PACE[scene.get("pace", "normal")]
             start = position
-            position += write_silence(config["lead_seconds"])
+            position += write_silence(config["lead_seconds"] * pace)
             for index, segment in enumerate(scene_segments):
                 pcm, count = read_pcm(segment["path"])
                 captions.append({
@@ -31,8 +33,8 @@ def build_timeline(storyboard: dict, segments: list[list[dict]], build: Path, co
                 audio.writeframes(pcm)
                 position += count
                 if index + 1 < len(scene_segments):
-                    position += write_silence(config["gap_seconds"])
-            position += write_silence(config["tail_seconds"])
+                    position += write_silence(config["gap_seconds"] * pace)
+            position += write_silence(config["tail_seconds"] * pace)
             end_frame = math.ceil(position * config["fps"] / SAMPLE_RATE)
             position += write_silence(end_frame / config["fps"] - position / SAMPLE_RATE)
             scenes.append({
@@ -50,5 +52,8 @@ def build_timeline(storyboard: dict, segments: list[list[dict]], build: Path, co
         "scenes": scenes,
         "captions": captions,
     }
+    for field in ("brief", "planner"):
+        if field in storyboard:
+            timeline[field] = storyboard[field]
     (build / "timeline.json").write_text(json.dumps(timeline, ensure_ascii=False, indent=2), encoding="utf-8")
     return timeline

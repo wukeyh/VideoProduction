@@ -7,6 +7,7 @@ from src.planning.storyboard import split_narration
 
 SAMPLE_RATE = 24000
 SAMPLE_WIDTH = 2
+PACE_RATE_OFFSET = {"fast": 2, "normal": 0, "slow": -2}
 
 
 def synthesize(storyboard: dict, build: Path, config: dict) -> list[list[dict]]:
@@ -16,9 +17,10 @@ def synthesize(storyboard: dict, build: Path, config: dict) -> list[list[dict]]:
     manifest = []
     for scene in storyboard["scenes"]:
         scene_segments = []
+        rate = max(-10, min(10, config["speech_rate"] + PACE_RATE_OFFSET[scene.get("pace", "normal")]))
         for index, text in enumerate(split_narration(scene["narration"]), 1):
             path = folder / f"{scene['id']}-{index:02}.wav"
-            segment = {"text": text, "path": str(path)}
+            segment = {"text": text, "path": str(path), "rate": rate}
             scene_segments.append(segment)
             manifest.append(segment)
         segments.append(scene_segments)

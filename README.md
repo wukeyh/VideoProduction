@@ -1,90 +1,130 @@
 # VideoProduction
 
-本地脚本转视频工程。Python 组织脚本、分镜、配音和剪辑时间线，HyperFrames + GSAP 合成可编辑的 HTML 动画，FFmpeg 渲染并封装 MP4，FFprobe 检查视频属性。
+本地脚本转视频引擎。Python 组织脚本、AI 编导、分镜、配音和剪辑时间线，HyperFrames + GSAP 生成可编辑的 HTML 动画，FFmpeg 输出 MP4，FFprobe 检查视频属性。项目使用程序化动画和本地素材，无需视频生成模型。
 
 ## 快速开始
 
-本机已经安装并使用 Node.js 24、Python 3.12、HyperFrames 0.9.104、GSAP 3.15.1 和项目内的 FFmpeg、FFprobe。Windows 系统语音 Microsoft Huihui Desktop 用于中文配音，Chrome 用于本地渲染。
-
-在 PowerShell 中运行：
+需要 Windows、Node.js 22+、Python 3.12、Chrome 及中文系统语音。FFmpeg、FFprobe 可由安装脚本准备。
 
 ```powershell
-Set-Location E:\VideoProduction
+git clone https://github.com/wukeyh/VideoProduction.git
+cd VideoProduction
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\setup.ps1
 py -3.12 .\produce.py .\projects\demo\script.json
 ```
 
-首次在其他 Windows 电脑部署时，安装 Node.js 22+、Python 3.12、Chrome、中文语音，再运行：
+setup 优先复用已安装的媒体工具，否则从固定版本的 npm 二进制包安装到本项目的 cache/tools。项目依赖通过 package-lock.json 固定。可通过 HYPERFRAMES_BROWSER_PATH 指定 Chrome 安装位置。
 
-```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\setup.ps1
-```
-
-setup 优先复用已安装的媒体工具，否则从已固定版本的 npm 二进制包安装到本项目的 cache/tools。项目依赖通过 package-lock.json 固定。若 Chrome 安装在其他位置，可在启动前设置 HYPERFRAMES_BROWSER_PATH。
-
-## 输入脚本
+## AI 编导与脚本输入
 
 支持 UTF-8 的 TXT 和 JSON。
 
-- TXT：第一行作为视频总标题，后续每一行作为一个场景的旁白，自动提取短标题。
-- JSON：可指定每个场景的标题、旁白、画面布局、补充文字及本地素材。
+- TXT：第一行作为视频总标题，后续每一行作为原始旁白。编导自动拆解并组织分镜。
+- JSON：直接指定已经编好的分镜、画面布局、数据和本地素材。
 
-```json
-{
-  "title": "一段脚本，如何变成视频？",
-  "scenes": [
-    {
-      "layout": "title",
-      "title": "脚本到视频",
-      "detail": "自动化制作流程",
-      "narration": "一段脚本可以拆解成多个画面。"
-    },
-    {
-      "layout": "steps",
-      "title": "制作流程",
-      "items": ["脚本", "配音", "剪辑", "渲染"],
-      "narration": "然后生成配音，完成剪辑和渲染。"
-    }
-  ]
-}
-```
+TXT 有三种编导模式：
 
-可用布局包括 title（标题）、statement（观点）、steps（2 至 4 步流程）和 media（本地素材）。素材类型支持 PNG、JPEG、WebP 以及 MP4、MOV、WebM、MKV。media 的 asset 可使用脚本目录相对路径，或者 assets 目录相对路径，例如 videos/product.mp4。视频素材从头截取或循环以填充场景，源视频声音静音。
+| 模式 | 行为 |
+|---|---|
+| `auto` | 默认。配置了大语言模型时使用 LLM；没有配置或调用失败时使用规则分镜，失败时输出提示。 |
+| `rule` | 完全本地，根据段落生成分镜并识别明确列出的流程步骤。 |
+| `llm` | 调用 LLM 编导，配置或输出存在错误时返回失败。 |
 
-只生成分镜时使用：
+### 连接大语言模型
+
+编导支持 OpenAI 兼容的 Chat Completions 接口。可编辑 config/director.json 或使用以下环境变量。API Key 只从环境变量读取。
+
+以已经启动的本地 Ollama 服务为例：
 
 ```powershell
-py -3.12 .\produce.py .\projects\demo\script.json --plan-only
+$env:VIDEO_LLM_BASE_URL = 'http://127.0.0.1:11434/v1'
+$env:VIDEO_LLM_MODEL = 'your-installed-model'
+py -3.12 .\produce.py .\projects\director_demo\script.txt --planner llm --plan-only
 ```
 
-采用文本规则拆分分镜及字幕。每段配音用实际 WAV 帧数对齐，生成连续视频时间线以及 SRT 字幕。
+使用云端 API 时，将 VIDEO_LLM_BASE_URL 和 VIDEO_LLM_MODEL 改为服务商提供的 API 地址和模型名，并设置 VIDEO_LLM_API_KEY。配置中的 json_mode 可以关闭，以兼容不支持 JSON Object 响应模式的接口。
+
+编导输出包含主题、情绪、受众、视觉方向、镜头布局、素材关键词、转场和节奏。原始旁白由连续的源文本编号还原，模型输出会经过结构校验，校验失败时请求模型重新生成。
+
+编导可以从项目素材文件名目录中选择已有图片或视频，目录信息随使用 LLM 的请求发送给对应模型服务。
+
+### 审核分镜后再渲染
+
+```powershell
+py -3.12 .\produce.py .\projects\director_demo\script.txt --planner llm --plan-only
+# 编辑 projects/director_demo/build/storyboard.json
+py -3.12 .\produce.py .\projects\director_demo\script.txt --storyboard .\projects\director_demo\build\storyboard.json
+```
+
+保留原始脚本作为第一个参数，可以继续解析脚本目录中的本地素材。
+
+## 画面模板
+
+内置 13 种可参数化模板：
+
+| 布局 | 效果 |
+|---|---|
+| title | 开场标题与几何动画 |
+| statement | 核心观点 |
+| steps | 2 至 4 步流程 |
+| media | 图片或视频，图片支持缩放和平移 |
+| number | 数字滚动 |
+| bar_chart | 柱状图，支持负值 |
+| line_chart | 折线趋势 |
+| timeline | 时间线与阶段动画 |
+| quote | 引用与来源 |
+| comparison | 双栏对比 |
+| product | 产品特性列表，可带本地素材 |
+| split | 两段素材分屏 |
+| pip | 画中画 |
+
+默认采用统一的深色视觉风格。所有布局支持 cut、fade 和 slide 转场，以及 fast、normal、slow 节奏。节奏会调整本地配音语速、场景停顿和动效时长。
+
+运行模板演示：
+
+```powershell
+py -3.12 .\produce.py .\projects\template_demo\script.json
+```
+
+详细字段及示例见 [分镜格式文档](docs/storyboard.md)。
 
 ## 文件位置
 
 - config/defaults.json：画幅、帧率、语音、语速、片段间隔、渲染品质。
+- config/director.json：LLM 接口地址、模型名、超时、校验重试次数。
 - templates/scenes/：HyperFrames HTML 场景和 GSAP 动画。
 - templates/styles/：统一视觉样式。
-- projects/demo/script.json：可修改的示例输入。
-- projects/demo/build/storyboard.json：结构化分镜。
-- projects/demo/build/timeline.json：带时间戳的剪辑计划。
-- projects/demo/build/composition/index.html：可编辑 HyperFrames 视频画面工程。
-- projects/demo/build/narration.wav：合成的完整旁白。
-- outputs/demo/video.mp4：最终成片。
-- outputs/demo/subtitles.srt：独立字幕。
-- outputs/demo/report.json：FFprobe 质量检查报告。
+- projects/demo/script.json：基础流程示例。
+- projects/director_demo/script.txt：AI 编导输入示例。
+- projects/template_demo/script.json：动态图形模板演示。
+- projects/<name>/build/storyboard.json：结构化分镜。
+- projects/<name>/build/timeline.json：实际配音时间戳与剪辑计划。
+- projects/<name>/build/composition/index.html：可编辑 HyperFrames 画面工程。
+- projects/<name>/build/narration.wav：完整旁白。
+- outputs/<name>/video.mp4：最终成片。
+- outputs/<name>/subtitles.srt：独立字幕。
+- outputs/<name>/report.json：FFprobe 质量检查报告。
 
-可编辑画面工程使用 HyperFrames 本地预览器：
+### 画面预览
+
+在项目目录中运行：
 
 ```powershell
-Set-Location E:\VideoProduction
 $env:HYPERFRAMES_BROWSER_PATH = 'C:\Program Files\Google\Chrome\Application\chrome.exe'
 $env:HYPERFRAMES_FFMPEG_PATH = "$PWD\cache\tools\ffmpeg.exe"
 $env:HYPERFRAMES_FFPROBE_PATH = "$PWD\cache\tools\ffprobe.exe"
 .\node_modules\.bin\hyperframes.cmd preview .\projects\demo\build\composition
 ```
 
-完整旁白在最终 FFmpeg 封装阶段加入。成片可直接用本地播放器预览。
+当前旁白使用 Windows 系统语音。完整旁白在最终 FFmpeg 封装阶段加入，成片可直接使用本地播放器预览。
 
-当前版本为最小可运行流程，使用本地语音、固定视觉模板和规则化分镜。下一阶段可加入大语言模型编导、语义素材检索、更多动态模板、背景配乐、多轨道时间线和剪映工程导出。
+### 自动测试
+
+```powershell
+py -3.12 -m unittest discover -s tests -v
+```
+
+测试覆盖编导接口、响应校验与重试、规则回退、原始旁白保留、本地素材目录、模板校验、字幕切分和剪辑节奏。
 
 ## 开源许可证
 

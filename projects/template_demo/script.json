@@ -1,0 +1,160 @@
+{
+  "title": "程序化视频模板演示",
+  "scenes": [
+    {
+      "layout": "title",
+      "title": "一套模板，\n多种画面",
+      "detail": "程序化视频视觉能力展示",
+      "narration": "一套模板，多种画面。",
+      "transition": "fade"
+    },
+    {
+      "layout": "number",
+      "title": "核心数字",
+      "detail": "示例数据 · 动态计数",
+      "value": 1280,
+      "unit": "个样本",
+      "narration": "示例数量是一千二百八十。",
+      "pace": "fast",
+      "transition": "slide"
+    },
+    {
+      "layout": "bar_chart",
+      "title": "类别对比",
+      "detail": "示例数据，含负值",
+      "unit": "增长量",
+      "points": [
+        {
+          "label": "甲",
+          "value": 24
+        },
+        {
+          "label": "乙",
+          "value": -12
+        },
+        {
+          "label": "丙",
+          "value": 36
+        },
+        {
+          "label": "丁",
+          "value": 18
+        }
+      ],
+      "narration": "四个类别可以直接比较。",
+      "transition": "fade"
+    },
+    {
+      "layout": "line_chart",
+      "title": "趋势变化",
+      "detail": "同一指标随时间变化",
+      "unit": "指数",
+      "points": [
+        {
+          "label": "一月",
+          "value": 15
+        },
+        {
+          "label": "二月",
+          "value": 23
+        },
+        {
+          "label": "三月",
+          "value": 20
+        },
+        {
+          "label": "四月",
+          "value": 39
+        },
+        {
+          "label": "五月",
+          "value": 52
+        }
+      ],
+      "narration": "趋势通过连续折线表现。",
+      "transition": "slide"
+    },
+    {
+      "layout": "timeline",
+      "title": "项目历程",
+      "detail": "阶段顺序清晰可见",
+      "items": [
+        {
+          "label": "第一周",
+          "text": "明确目标"
+        },
+        {
+          "label": "第二周",
+          "text": "构建框架"
+        },
+        {
+          "label": "第三周",
+          "text": "完善模板"
+        },
+        {
+          "label": "第四周",
+          "text": "交付成片"
+        }
+      ],
+      "narration": "时间线展示四个阶段。",
+      "transition": "cut"
+    },
+    {
+      "layout": "quote",
+      "title": "理念",
+      "quote": "先把复杂的事情拆成简单的步骤。",
+      "attribution": "项目创作理念",
+      "narration": "复杂的事情也可以逐步完成。",
+      "pace": "slow",
+      "transition": "fade"
+    },
+    {
+      "layout": "comparison",
+      "title": "制作方式对比",
+      "items": [
+        {
+          "label": "传统制作",
+          "text": "逐个镜头手动编辑"
+        },
+        {
+          "label": "程序化制作",
+          "text": "用模板和时间线快速生成"
+        }
+      ],
+      "narration": "两种制作方式，各有特点。",
+      "transition": "slide"
+    },
+    {
+      "layout": "product",
+      "title": "VideoProduction",
+      "detail": "本地视频制作引擎",
+      "items": [
+        "自动分镜",
+        "动态模板",
+        "本地配音",
+        "成片导出"
+      ],
+      "narration": "四项能力组成视频流程。",
+      "transition": "fade"
+    },
+    {
+      "layout": "steps",
+      "title": "完整工作流",
+      "items": [
+        "输入脚本",
+        "设计分镜",
+        "合成画面",
+        "导出视频"
+      ],
+      "narration": "从脚本到视频，只需四个步骤。",
+      "transition": "cut"
+    },
+    {
+      "layout": "statement",
+      "title": "每个场景都可复用",
+      "detail": "所有画面均使用本地程序化动画",
+      "narration": "模板可以反复使用。",
+      "transition": "fade"
+    }
+  ]
+}

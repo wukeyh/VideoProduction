@@ -4,6 +4,39 @@ from pathlib import Path
 from string import Template
 
 from src.materials.local import prepare_asset
+from src.planning.storyboard import scene_asset_references
+from src.rendering.scene_templates import render_visual
+
+
+def _media_class(layout: str, index: int) -> str:
+    if layout in {"split", "pip"}:
+        return f"media-{layout}-{index}"
+    return "media-product" if layout == "product" else "media-single"
+
+
+def render_media(scene: dict, script_dir: Path, root: Path, composition: Path, ffmpeg: str) -> list[str]:
+    markup = []
+    for index, reference in enumerate(scene_asset_references(scene), 1):
+        clip_id = f'{scene["id"]}-asset-{index}'
+        source, is_video = prepare_asset(
+            reference, clip_id, scene["duration"], script_dir, root, composition, ffmpeg,
+        )
+        timing = f'data-start="{scene["start"]:.6f}" data-duration="{scene["duration"]:.6f}"'
+        media_class = _media_class(scene["layout"], index)
+        attrs = (
+            f'id="media-{clip_id}" class="clip media {media_class}" {timing} '
+            f'data-track-index="{index - 1}" data-scene="{scene["id"]}"'
+        )
+        if is_video:
+            markup.append(f'<video {attrs} src="{source}" muted playsinline></video>')
+        elif scene.get("motion", "none") == "none":
+            markup.append(f'<img {attrs} src="{source}" alt="">')
+        else:
+            markup.append(
+                f'<div {attrs} data-motion="{scene["motion"]}">'
+                f'<img class="motion-image" src="{source}" alt=""></div>'
+            )
+    return markup
 
 
 def make_composition(timeline: dict, script_dir: Path, root: Path, build: Path, ffmpeg: str) -> Path:
@@ -19,22 +52,15 @@ def make_composition(timeline: dict, script_dir: Path, root: Path, build: Path, 
         start, duration = scene["start"], scene["duration"]
         layout = scene["layout"]
         timing = f'data-start="{start:.6f}" data-duration="{duration:.6f}"'
-        visual = ""
-        if layout == "steps":
-            cards = [
-                f'<div class="step"><span>{index:02}</span><b>{escape(item)}</b></div>'
-                for index, item in enumerate(scene["items"], 1)
-            ]
-            visual = '<div class="steps">' + "".join(cards) + "</div>"
-        elif layout == "media":
-            source, is_video = prepare_asset(scene, script_dir, root, composition, ffmpeg)
-            attrs = f'id="media-{scene_id}" class="clip media" {timing} data-track-index="1" src="{source}"'
-            media_markup.append(f"<video {attrs} muted playsinline></video>" if is_video else f"<img {attrs} alt=\"\">")
-        else:
-            visual = '<div class="graphic" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>'
+        media_markup.extend(render_media(scene, script_dir, root, composition, ffmpeg))
+        visual = render_visual(scene)
         detail = escape(str(scene.get("detail", "")))
+        pace = scene.get("pace", "normal")
+        transition = scene.get("transition", "cut")
+        media_modifier = " with-media" if scene_asset_references(scene) else ""
         scene_markup.append(
-            f'<section id="{scene_id}" class="clip scene {layout}" {timing} data-track-index="2">'
+            f'<section id="{scene_id}" class="clip scene {layout}{media_modifier}" {timing} '
+            f'data-track-index="2" data-pace="{pace}" data-transition="{transition}">'
             f'<div class="scene-inner"><h1>{escape(scene["title"])}</h1>'
             f'<p class="detail">{detail}</p>{visual}</div></section>'
         )

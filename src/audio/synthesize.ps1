@@ -16,6 +16,7 @@ try {
         [System.Speech.AudioFormat.AudioChannel]::Mono
     )
     foreach ($task in $tasks) {
+        $synth.Rate = if ($null -ne $task.rate) { [int]$task.rate } else { $Rate }
         $synth.SetOutputToWaveFile($task.path, $format)
         $synth.Speak([string]$task.text)
         $synth.SetOutputToNull()
